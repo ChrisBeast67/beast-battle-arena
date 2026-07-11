@@ -1088,6 +1088,48 @@
             document.getElementById('crosshair').style.color = '#0f0';
         }, 50);
     }
+
+    // Shoot towards where you tapped on screen (mobile)
+    function shootAtScreenPosition(screenX, screenY) {
+        if (!gameStarted || gamePaused) return;
+        if (ammo <= 0) return;
+
+        const now = Date.now();
+        if (now - lastShot < shotCooldown) return;
+
+        lastShot = now;
+        ammo--;
+        updateHUD();
+
+        // Convert screen position to direction
+        const mouseNDC = new THREE.Vector2(
+            (screenX / window.innerWidth) * 2 - 1,
+            -(screenY / window.innerHeight) * 2 + 1
+        );
+
+        // Raycast from camera
+        const raycaster = new THREE.Raycaster();
+        raycaster.setFromCamera(mouseNDC, camera);
+
+        const dir = raycaster.ray.direction.clone();
+        dir.y += isFlying ? 0 : 0.1; // Slight upward angle on ground
+        dir.normalize();
+
+        const bulletStart = tank.position.clone();
+        bulletStart.y += 2;
+
+        createBullet(
+            bulletStart.x, bulletStart.y, bulletStart.z,
+            dir.x, dir.y, dir.z,
+            false
+        );
+
+        // Visual feedback
+        document.getElementById('crosshair').style.color = '#fff';
+        setTimeout(() => {
+            document.getElementById('crosshair').style.color = '#0f0';
+        }, 50);
+    }
     
     function onKeyPress(e) {
         if(e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
@@ -1270,14 +1312,16 @@
             keys['KeyD'] = false;
         });
 
-        // Look zone - Camera/Tank rotation (NO shooting)
+        // Look zone - Camera/Tank rotation + SHOOT WHERE YOU TOUCH
         lookZone.addEventListener('touchstart', (e) => {
             e.preventDefault();
-            // Don't shoot, just track touch for aiming
             const touch = e.touches[0];
             lookTouchId = touch.identifier;
             lastLookX = touch.clientX;
             lastLookY = touch.clientY;
+
+            // FIRE where you touch!
+            shootAtScreenPosition(touch.clientX, touch.clientY);
         });
 
         lookZone.addEventListener('touchmove', (e) => {
