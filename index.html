@@ -236,7 +236,7 @@
 
         /* GAME */
         #game-screen {
-            background: #0a0a1a;
+            background: transparent;
             z-index: 100;
         }
 
@@ -245,7 +245,7 @@
             top: 0; left: 0;
             width: 100%; height: 100%;
             pointer-events: none;
-            z-index: 100;
+            z-index: 250;
         }
 
         #crosshair {
@@ -800,6 +800,8 @@
         // Ensure canvas is visible when game is shown
         if(id === 'game-screen' && renderer && renderer.domElement) {
             renderer.domElement.style.display = 'block';
+            renderer.domElement.style.zIndex = '50';
+            console.log('Game screen shown, canvas zIndex:', renderer.domElement.style.zIndex);
         }
     }
 
@@ -850,7 +852,15 @@
         camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 15, 30);
 
-        renderer = new THREE.WebGLRenderer({ antialias: true });
+        // Check WebGL support
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        if (!gl) {
+            alert('WebGL not supported on this device!');
+            return;
+        }
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
@@ -858,7 +868,7 @@
         renderer.domElement.style.position = 'fixed';
         renderer.domElement.style.top = '0';
         renderer.domElement.style.left = '0';
-        renderer.domElement.style.zIndex = '50';
+        renderer.domElement.style.zIndex = '200';
         document.body.appendChild(renderer.domElement);
 
         const ambientLight = new THREE.AmbientLight(0x404060, 0.5);
