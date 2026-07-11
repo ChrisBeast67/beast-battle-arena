@@ -162,6 +162,46 @@
             color: #888;
             font-size: 14px;
         }
+
+        .mode-selector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .mode-label {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .mode-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            border: 2px solid;
+            border-radius: 8px;
+            cursor: pointer;
+            background: rgba(0,0,0,0.5);
+            transition: all 0.3s;
+        }
+        .mode-btn[data-mode="easy"] { color: #0f0; border-color: #0f0; }
+        .mode-btn[data-mode="mid"] { color: #ff0; border-color: #ff0; }
+        .mode-btn[data-mode="hard"] { color: #f00; border-color: #f00; }
+        .mode-btn.active {
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 0 15px currentColor;
+        }
+        .mode-btn:hover { transform: scale(1.05); }
+        .mode-reward {
+            margin-top: 8px;
+            font-size: 16px;
+            color: #ffd700;
+        }
         .menu-btn:hover { transform: scale(1.05); }
         .menu-btn.play:hover { box-shadow: 0 0 30px rgba(255,0,0,0.6); }
         .menu-btn.shop:hover { box-shadow: 0 0 30px rgba(255,215,0,0.6); }
@@ -307,6 +347,15 @@
             padding: 8px 15px;
             font-size: 12px;
             color: #0f0;
+        }
+        #mode-display-hud {
+            position: absolute;
+            top: 155px; right: 20px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 12px;
         }
 
         #controls-hint {
@@ -456,6 +505,17 @@
         <h1>🔥 BEAST BATTLE 💥</h1>
         <div class="username" id="menu-username">Player</div>
         <div class="coin-display">🪙 <span id="menu-coins">0</span> COINS</div>
+
+        <div class="mode-selector">
+            <span class="mode-label">MODE:</span>
+            <div class="mode-buttons">
+                <button class="mode-btn active" data-mode="easy">🟢 EASY</button>
+                <button class="mode-btn" data-mode="mid">🟡 MID</button>
+                <button class="mode-btn" data-mode="hard">🔴 HARD</button>
+            </div>
+            <div class="mode-reward" id="mode-reward">1 Kill = 10 🪙</div>
+        </div>
+
         <div class="menu-buttons">
             <button class="menu-btn play" id="play-btn">▶ PLAY</button>
             <button class="menu-btn shop" id="shop-btn">🛒 SHOP</button>
@@ -490,6 +550,7 @@
                 <div id="mode-display">GROUND 🔴</div>
             </div>
             <div id="turret-info">🔫 Turret: <span id="turret-angle">0°</span> H / <span id="turret-pitch">0°</span> V</div>
+            <div id="mode-display-hud">🟢 EASY</div>
             <div id="controls-hint">
                 <span>WASD</span> Move | <span>MOUSE</span> Move Turret | <span>CLICK</span> Fire | <span>SHIFT</span> Fly | <span>R</span> Reload
             </div>
@@ -631,6 +692,16 @@
         document.getElementById('shop-btn').addEventListener('click', showShop);
         document.getElementById('logout-btn').addEventListener('click', doLogout);
         document.getElementById('shop-back').addEventListener('click', showMenu);
+
+        // Mode selector buttons
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                gameMode = btn.dataset.mode;
+                document.getElementById('mode-reward').textContent = `1 Kill = ${COIN_REWARDS[gameMode]} 🪙`;
+            });
+        });
     }
 
     let isSignupMode = false;
@@ -819,6 +890,8 @@
     let wave = 1, enemiesPerWave = 3;
     let lastShot = 0, shotCooldown = 150;
     let keys = {}, mouseX = 0, mouseY = 0;
+    let gameMode = 'easy'; // easy, mid, hard
+    const COIN_REWARDS = { easy: 10, mid: 15, hard: 20 };
 
     // Turret angles
     let turretRotationY = 0;  // horizontal
@@ -1276,17 +1349,19 @@
 
     function onKill() {
         const stats = getTankStats();
+        const coinReward = COIN_REWARDS[gameMode] || 10;
         kills++;
         score += 100;
-        userData.coins += 10;
+        userData.coins += coinReward;
         userData.kills++;
         saveUserData(userData);
         updateHUD();
-        showCoinPopup();
+        showCoinPopup(coinReward);
     }
 
-    function showCoinPopup() {
+    function showCoinPopup(amount) {
         const popup = document.getElementById('coin-get');
+        popup.textContent = `+${amount} 🪙`;
         popup.style.display = 'block';
         popup.style.opacity = '1';
         setTimeout(() => {
@@ -1439,6 +1514,14 @@
         document.getElementById('health-fill').style.width = `${(health / getTankStats().health) * 100}%`;
         document.getElementById('ammo').textContent = `${ammo} / ${maxAmmo}`;
         document.getElementById('mode-display').textContent = isFlying ? 'AIR 🔵' : 'GROUND 🔴';
+
+        // Update mode HUD
+        const modeIcon = gameMode === 'easy' ? '🟢' : gameMode === 'mid' ? '🟡' : '🔴';
+        const modeName = gameMode === 'easy' ? 'EASY' : gameMode === 'mid' ? 'MID' : 'HARD';
+        document.getElementById('mode-display-hud').textContent = `${modeIcon} ${modeName}`;
+        const modeColor = gameMode === 'easy' ? '#0f0' : gameMode === 'mid' ? '#ff0' : '#f00';
+        document.getElementById('mode-display-hud').style.color = modeColor;
+        document.getElementById('mode-display-hud').style.borderColor = modeColor;
     }
 
     function onMouseMove(e) {
