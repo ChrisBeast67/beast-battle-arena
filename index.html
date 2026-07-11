@@ -271,6 +271,13 @@
             font-size: 20px;
         }
 
+        #restart-btn {
+            background: rgba(0,255,100,0.6);
+            border-color: #0f0;
+            box-shadow: 0 0 20px rgba(0,255,100,0.4);
+            font-size: 20px;
+        }
+
         #look-zone {
             position: absolute;
             top: 0; right: 0;
@@ -336,6 +343,7 @@
             <div id="fire-btn" class="action-btn">🔥</div>
             <div id="fly-btn" class="action-btn">✈️</div>
             <div id="reload-btn" class="action-btn">🔄</div>
+            <div id="restart-btn" class="action-btn">🔁</div>
         </div>
     </div>
 
@@ -1121,6 +1129,48 @@
         showMessage(`💀 GAME OVER 💀\n\nScore: ${score}\nKills: ${kills}\nWave: ${wave}`);
         gameStarted = false;
     }
+
+    function restartGame() {
+        // Reset all game state
+        score = 0;
+        kills = 0;
+        health = 100;
+        ammo = maxAmmo;
+        wave = 1;
+        isFlying = false;
+
+        // Clear enemies
+        for(const enemy of enemyTanks) scene.remove(enemy);
+        for(const plane of enemyPlanes) scene.remove(plane);
+        enemyTanks = [];
+        enemyPlanes = [];
+
+        // Clear bullets
+        for(const bullet of bullets) scene.remove(bullet);
+        bullets = [];
+
+        // Clear explosions
+        for(const exp of explosions) scene.remove(exp);
+        explosions = [];
+
+        // Reset tank position
+        tank.position.set(0, 0, 0);
+        tank.rotation.set(0, 0, 0);
+
+        // Reset fly button state
+        const flyBtn = document.getElementById('fly-btn');
+        if(flyBtn) flyBtn.classList.remove('flying');
+
+        // Hide message
+        document.getElementById('message').style.display = 'none';
+
+        // Update HUD
+        updateHUD();
+
+        // Start game
+        gameStarted = true;
+        spawnWave();
+    }
     
     function showMessage(text) {
         const msg = document.getElementById('message');
@@ -1191,19 +1241,19 @@
             
             joystickThumb.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
             
-            // Apply movement based on joystick position
+            // Apply movement based on joystick position (inverted Y)
             const threshold = 20;
             if (Math.abs(dx) > threshold) {
-                if (dx < 0) keys['KeyA'] = true;
-                else keys['KeyD'] = true;
+                if (dx < 0) keys['KeyD'] = true;  // Left = D (strafe left)
+                else keys['KeyA'] = true;         // Right = A (strafe right)
             } else {
                 keys['KeyA'] = false;
                 keys['KeyD'] = false;
             }
-            
+
             if (Math.abs(dy) > threshold) {
-                if (dy < 0) keys['KeyW'] = true;
-                else keys['KeyS'] = true;
+                if (dy < 0) keys['KeyS'] = true;   // Up = S (backward - tank looks away from camera)
+                else keys['KeyW'] = true;          // Down = W (forward)
             } else {
                 keys['KeyW'] = false;
                 keys['KeyS'] = false;
@@ -1220,9 +1270,10 @@
             keys['KeyD'] = false;
         });
 
-        // Look zone - Camera/Tank rotation
+        // Look zone - Camera/Tank rotation (NO shooting)
         lookZone.addEventListener('touchstart', (e) => {
             e.preventDefault();
+            // Don't shoot, just track touch for aiming
             const touch = e.touches[0];
             lookTouchId = touch.identifier;
             lastLookX = touch.clientX;
@@ -1235,7 +1286,7 @@
                 if (touch.identifier === lookTouchId) {
                     const dx = touch.clientX - lastLookX;
                     const dy = touch.clientY - lastLookY;
-                    
+
                     tank.rotation.y -= dx * 0.01;
                     lastLookX = touch.clientX;
                     lastLookY = touch.clientY;
@@ -1248,6 +1299,12 @@
             e.preventDefault();
             lookTouchId = null;
         });
+
+        // Prevent look zone from triggering click (stops shooting when you aim)
+        lookZone.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        }, { passive: false });
 
         // Fire button
         fireBtn.addEventListener('touchstart', (e) => {
@@ -1282,6 +1339,13 @@
             e.preventDefault();
             ammo = maxAmmo;
             updateHUD();
+        });
+
+        // Restart button
+        const restartBtn = document.getElementById('restart-btn');
+        restartBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            restartGame();
         });
 
         // Prevent context menu on long press
