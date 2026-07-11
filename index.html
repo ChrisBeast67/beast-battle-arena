@@ -179,6 +179,113 @@
             text-shadow: 0 0 20px #f0f;
             display: none;
         }
+
+        /* Mobile Controls */
+        #mobile-controls {
+            display: none;
+            position: fixed;
+            bottom: 0; left: 0;
+            width: 100%; height: 200px;
+            z-index: 150;
+            pointer-events: none;
+        }
+
+        #joystick-zone {
+            position: absolute;
+            bottom: 20px; left: 20px;
+            width: 140px; height: 140px;
+            background: rgba(255,255,255,0.1);
+            border: 3px solid rgba(0,255,255,0.5);
+            border-radius: 50%;
+            pointer-events: all;
+            touch-action: none;
+        }
+
+        #joystick-thumb {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px; height: 60px;
+            background: radial-gradient(circle, rgba(0,255,255,0.8) 0%, rgba(0,150,150,0.5) 100%);
+            border: 2px solid #0ff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0,255,255,0.5);
+            pointer-events: none;
+        }
+
+        #action-buttons {
+            position: absolute;
+            bottom: 20px; right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            pointer-events: all;
+        }
+
+        .action-btn {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            border: 3px solid;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.9);
+        }
+
+        #fire-btn {
+            background: rgba(255,0,0,0.6);
+            border-color: #f00;
+            box-shadow: 0 0 20px rgba(255,0,0,0.4);
+        }
+
+        #fire-btn:active {
+            box-shadow: 0 0 40px rgba(255,0,0,0.8);
+            background: rgba(255,0,0,0.9);
+        }
+
+        #fly-btn {
+            background: rgba(0,100,255,0.6);
+            border-color: #00f;
+            box-shadow: 0 0 20px rgba(0,100,255,0.4);
+            font-size: 20px;
+        }
+
+        #fly-btn.flying {
+            background: rgba(0,255,100,0.6);
+            border-color: #0f0;
+            box-shadow: 0 0 20px rgba(0,255,100,0.4);
+        }
+
+        #reload-btn {
+            background: rgba(255,150,0,0.6);
+            border-color: #f90;
+            box-shadow: 0 0 20px rgba(255,150,0,0.4);
+            font-size: 20px;
+        }
+
+        #look-zone {
+            position: absolute;
+            top: 0; right: 0;
+            width: 60%; height: 60%;
+            pointer-events: all;
+            touch-action: none;
+        }
+
+        @media (max-width: 768px) {
+            #mobile-controls { display: block; }
+            #controls { display: none; }
+            #start-screen h1 { font-size: 36px; }
+            #start-screen h2 { font-size: 18px; }
+            #start-btn { padding: 15px 40px; font-size: 18px; }
+        }
     </style>
 </head>
 <body>
@@ -217,6 +324,19 @@
         <div id="message"></div>
         <div id="wave-display"></div>
         <div id="enemy-warning">⚠ ENEMY DETECTED</div>
+    </div>
+
+    <!-- Mobile Controls -->
+    <div id="mobile-controls">
+        <div id="look-zone"></div>
+        <div id="joystick-zone">
+            <div id="joystick-thumb"></div>
+        </div>
+        <div id="action-buttons">
+            <div id="fire-btn" class="action-btn">🔥</div>
+            <div id="fly-btn" class="action-btn">✈️</div>
+            <div id="reload-btn" class="action-btn">🔄</div>
+        </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1021,7 +1141,158 @@
         
         renderer.render(scene, camera);
     }
-    
+
+    // ═══════════════════════════════════════════════
+    // MOBILE CONTROLS
+    // ═══════════════════════════════════════════════
+
+    let joystickActive = false;
+    let joystickStartX = 0, joystickStartY = 0;
+    let lookTouchId = null;
+    let lastLookX = 0, lastLookY = 0;
+
+    function setupMobileControls() {
+        const joystickZone = document.getElementById('joystick-zone');
+        const joystickThumb = document.getElementById('joystick-thumb');
+        const lookZone = document.getElementById('look-zone');
+        const fireBtn = document.getElementById('fire-btn');
+        const flyBtn = document.getElementById('fly-btn');
+        const reloadBtn = document.getElementById('reload-btn');
+
+        // Joystick - Movement
+        joystickZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            joystickActive = true;
+            const touch = e.touches[0];
+            const rect = joystickZone.getBoundingClientRect();
+            joystickStartX = rect.left + rect.width / 2;
+            joystickStartY = rect.top + rect.height / 2;
+        });
+
+        joystickZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!joystickActive) return;
+            
+            const touch = e.touches[0];
+            const rect = joystickZone.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            let dx = touch.clientX - centerX;
+            let dy = touch.clientY - centerY;
+            
+            const maxDist = rect.width / 2 - 30;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            if (dist > maxDist) {
+                dx = dx / dist * maxDist;
+                dy = dy / dist * maxDist;
+            }
+            
+            joystickThumb.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+            
+            // Apply movement based on joystick position
+            const threshold = 20;
+            if (Math.abs(dx) > threshold) {
+                if (dx < 0) keys['KeyA'] = true;
+                else keys['KeyD'] = true;
+            } else {
+                keys['KeyA'] = false;
+                keys['KeyD'] = false;
+            }
+            
+            if (Math.abs(dy) > threshold) {
+                if (dy < 0) keys['KeyW'] = true;
+                else keys['KeyS'] = true;
+            } else {
+                keys['KeyW'] = false;
+                keys['KeyS'] = false;
+            }
+        });
+
+        joystickZone.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            joystickActive = false;
+            joystickThumb.style.transform = 'translate(-50%, -50%)';
+            keys['KeyW'] = false;
+            keys['KeyS'] = false;
+            keys['KeyA'] = false;
+            keys['KeyD'] = false;
+        });
+
+        // Look zone - Camera/Tank rotation
+        lookZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            lookTouchId = touch.identifier;
+            lastLookX = touch.clientX;
+            lastLookY = touch.clientY;
+        });
+
+        lookZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            for (let touch of e.touches) {
+                if (touch.identifier === lookTouchId) {
+                    const dx = touch.clientX - lastLookX;
+                    const dy = touch.clientY - lastLookY;
+                    
+                    tank.rotation.y -= dx * 0.01;
+                    lastLookX = touch.clientX;
+                    lastLookY = touch.clientY;
+                    break;
+                }
+            }
+        });
+
+        lookZone.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            lookTouchId = null;
+        });
+
+        // Fire button
+        fireBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            onMouseClick({ target: { id: 'fire-btn' } });
+            // Auto-fire while held
+            const fireInterval = setInterval(() => {
+                if (fireBtn.matches(':active')) {
+                    onMouseClick({ target: { id: 'fire-btn' } });
+                } else {
+                    clearInterval(fireInterval);
+                }
+            }, 150);
+        });
+
+        // Fly toggle button
+        flyBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isFlying = !isFlying;
+            if (isFlying) {
+                tank.position.y = 15;
+                flyBtn.classList.add('flying');
+            } else {
+                tank.position.y = 0;
+                flyBtn.classList.remove('flying');
+            }
+            updateHUD();
+        });
+
+        // Reload button
+        reloadBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            ammo = maxAmmo;
+            updateHUD();
+        });
+
+        // Prevent context menu on long press
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
+    // Check if mobile device and setup controls
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+        document.addEventListener('DOMContentLoaded', setupMobileControls);
+    }
+
     init();
     </script>
 </body>

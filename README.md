@@ -26,10 +26,21 @@
 
 - 🏍️ **Tank Mode** — Drive, shoot, destroy enemies
 - ✈️ **Air Mode** — Fly up, dogfight enemy planes
+- 📱 **Mobile Support** — Touch joystick + buttons for mobile play!
 - 💥 **Wave System** — Endless enemies, increasing difficulty
 - 🏙️ **Destructible City** — 30+ buildings, barrels, obstacles
 - 💣 **Explosions & Effects** — Full particle explosions
 - 🎯 **Score & Kill Tracking**
+
+## Mobile Controls
+
+| Button | Action |
+|--------|--------|
+| 🔵 Joystick (left) | Move tank |
+| 👆 Touch zone (right) | Aim / Look around |
+| 🔥 Fire (right) | Shoot cannon |
+| ✈️ Fly | Toggle Air Mode |
+| 🔄 Reload | Refill ammo |
 
 ---
 
