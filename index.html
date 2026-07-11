@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>BEAST BATTLE ARENA 🔥💥</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -12,8 +12,234 @@
             font-family: 'Courier New', monospace;
             color: #fff;
         }
-        #gameCanvas { display: block; }
-        
+
+        .screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+        .screen.active { display: flex; }
+
+        /* LOGIN / SIGNUP SCREEN */
+        #login-screen {
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a0a2e 100%);
+        }
+        #login-screen h1 {
+            font-size: 48px;
+            color: #ff0;
+            text-shadow: 0 0 30px #ff0;
+            margin-bottom: 10px;
+        }
+        #login-screen h2 {
+            font-size: 20px;
+            color: #0ff;
+            margin-bottom: 40px;
+        }
+        .auth-box {
+            background: rgba(0,0,0,0.8);
+            border: 2px solid #f0f;
+            border-radius: 15px;
+            padding: 30px 40px;
+            width: 350px;
+            box-shadow: 0 0 30px rgba(255,0,255,0.3);
+        }
+        .auth-box input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+        }
+        .auth-box input:focus {
+            outline: none;
+            border-color: #0ff;
+            box-shadow: 0 0 15px rgba(0,255,255,0.3);
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 18px;
+            font-family: 'Courier New', monospace;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .auth-btn.primary {
+            background: linear-gradient(135deg, #f00, #f80);
+            color: #fff;
+        }
+        .auth-btn.secondary {
+            background: rgba(0,255,255,0.2);
+            color: #0ff;
+            border: 2px solid #0ff;
+        }
+        .auth-btn:hover { transform: scale(1.03); box-shadow: 0 0 20px rgba(255,0,0,0.5); }
+        .auth-btn.secondary:hover { box-shadow: 0 0 20px rgba(0,255,255,0.5); }
+        .auth-switch {
+            color: #888;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .auth-switch span { color: #ff0; cursor: pointer; }
+        .auth-error {
+            color: #f00;
+            font-size: 13px;
+            margin-top: 10px;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        /* MAIN MENU */
+        #menu-screen {
+            background: linear-gradient(135deg, #0a0a0f 0%, #0a1a2e 100%);
+        }
+        #menu-screen h1 {
+            font-size: 56px;
+            color: #ff0;
+            text-shadow: 0 0 30px #ff0, 0 0 60px #f80;
+            margin-bottom: 5px;
+            animation: pulse 2s infinite;
+        }
+        #menu-screen .username {
+            font-size: 22px;
+            color: #0ff;
+            margin-bottom: 20px;
+        }
+        .coin-display {
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #ffd700;
+            border-radius: 25px;
+            padding: 10px 30px;
+            font-size: 24px;
+            color: #ffd700;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+        }
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 300px;
+        }
+        .menu-btn {
+            padding: 18px;
+            font-size: 20px;
+            font-family: 'Courier New', monospace;
+            border: 3px solid;
+            border-radius: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+        }
+        .menu-btn.play {
+            background: linear-gradient(135deg, #f00, #f80);
+            border-color: #f00;
+            color: #fff;
+        }
+        .menu-btn.shop {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border-color: #ffd700;
+            color: #000;
+        }
+        .menu-btn.logout {
+            background: rgba(100,100,100,0.3);
+            border-color: #888;
+            color: #888;
+            font-size: 14px;
+        }
+        .menu-btn:hover { transform: scale(1.05); }
+        .menu-btn.play:hover { box-shadow: 0 0 30px rgba(255,0,0,0.6); }
+        .menu-btn.shop:hover { box-shadow: 0 0 30px rgba(255,215,0,0.6); }
+
+        /* SHOP */
+        #shop-screen {
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a0a1e 100%);
+        }
+        .shop-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 90%;
+            max-width: 800px;
+            margin-bottom: 20px;
+        }
+        .shop-header h1 { font-size: 36px; color: #ffd700; text-shadow: 0 0 20px #ffd700; }
+        .shop-coin { font-size: 22px; color: #ffd700; }
+        .shop-back {
+            padding: 10px 25px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #0ff;
+            border-radius: 8px;
+            color: #0ff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .tank-card {
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .tank-card:hover { border-color: #ffd700; transform: scale(1.03); }
+        .tank-card.owned { border-color: #0f0; }
+        .tank-card.equipped { border-color: #ff0; box-shadow: 0 0 20px rgba(255,255,0,0.4); }
+        .tank-card .tank-name { font-size: 18px; color: #fff; margin-bottom: 8px; }
+        .tank-card .tank-stats { font-size: 12px; color: #aaa; margin-bottom: 10px; line-height: 1.8; }
+        .tank-card .tank-price { font-size: 20px; color: #ffd700; margin-bottom: 10px; }
+        .tank-card .tank-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .tank-card .buy-btn { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; }
+        .tank-card .equip-btn { background: linear-gradient(135deg, #0f0, #0a0); color: #fff; }
+        .tank-card .equipped-label { color: #ff0; font-size: 14px; }
+        .tank-card .owned-label { color: #0f0; font-size: 14px; }
+        .tank-preview {
+            width: 80px; height: 60px;
+            margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px;
+        }
+
+        /* GAME */
+        #game-screen {
+            background: #0a0a1a;
+            z-index: 100;
+        }
+
         #hud {
             position: fixed;
             top: 0; left: 0;
@@ -21,155 +247,95 @@
             pointer-events: none;
             z-index: 100;
         }
-        
+
         #crosshair {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 24px;
-            color: #0f0;
-            text-shadow: 0 0 10px #0f0;
+            font-size: 28px;
+            color: #f00;
+            text-shadow: 0 0 10px #f00;
+            z-index: 102;
+            display: none;
         }
-        
+
         #score-panel {
             position: absolute;
             top: 20px; left: 20px;
             background: rgba(0,0,0,0.7);
             border: 2px solid #0ff;
-            padding: 15px 25px;
+            padding: 12px 20px;
             border-radius: 10px;
             box-shadow: 0 0 20px rgba(0,255,255,0.3);
         }
-        #score-panel h2 {
-            color: #0ff;
-            font-size: 14px;
-            letter-spacing: 3px;
-            margin-bottom: 10px;
+        #score-panel h2 { color: #0ff; font-size: 12px; letter-spacing: 2px; margin-bottom: 5px; }
+        #score { font-size: 28px; color: #ff0; text-shadow: 0 0 10px #ff0; }
+        #kills { font-size: 16px; color: #f0f; margin-top: 3px; }
+        #health-bar { width: 120px; height: 10px; background: #333; border: 1px solid #0f0; margin-top: 8px; border-radius: 5px; overflow: hidden; }
+        #health-fill { height: 100%; background: linear-gradient(90deg, #f00, #ff0); width: 100%; transition: width 0.3s; }
+        #coin-get {
+            position: absolute;
+            top: 120px; left: 20px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 16px;
+            color: #ffd700;
+            display: none;
         }
-        #score { font-size: 32px; color: #ff0; text-shadow: 0 0 10px #ff0; }
-        #kills { font-size: 18px; color: #f0f; margin-top: 5px; }
-        #health-bar {
-            width: 150px; height: 12px;
-            background: #333;
-            border: 1px solid #0f0;
-            margin-top: 10px;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-        #health-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #f00, #ff0);
-            width: 100%;
-            transition: width 0.3s;
-        }
-        
+
         #ammo-panel {
             position: absolute;
             top: 20px; right: 20px;
             background: rgba(0,0,0,0.7);
             border: 2px solid #f0f;
-            padding: 15px 25px;
+            padding: 12px 20px;
             border-radius: 10px;
             box-shadow: 0 0 20px rgba(255,0,255,0.3);
             text-align: right;
         }
-        #ammo-panel h2 {
-            color: #f0f;
-            font-size: 14px;
-            letter-spacing: 3px;
-            margin-bottom: 10px;
+        #ammo-panel h2 { color: #f0f; font-size: 12px; letter-spacing: 2px; margin-bottom: 5px; }
+        #ammo { font-size: 28px; color: #0ff; text-shadow: 0 0 10px #0ff; }
+        #mode-display { font-size: 13px; color: #f90; margin-top: 3px; }
+        #turret-info {
+            position: absolute;
+            top: 110px; right: 20px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 12px;
+            color: #0f0;
         }
-        #ammo { font-size: 32px; color: #0ff; text-shadow: 0 0 10px #0ff; }
-        #mode-display { font-size: 14px; color: #f90; margin-top: 5px; }
-        
-        #controls {
+
+        #controls-hint {
             position: absolute;
             bottom: 20px; left: 50%;
             transform: translateX(-50%);
             background: rgba(0,0,0,0.8);
             border: 2px solid #ff0;
-            padding: 15px 30px;
+            padding: 10px 25px;
             border-radius: 10px;
-            text-align: center;
-            font-size: 12px;
+            font-size: 11px;
             color: #aaa;
+            text-align: center;
+            white-space: nowrap;
         }
-        #controls span { color: #ff0; }
-        
+        #controls-hint span { color: #ff0; }
+
         #message {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 48px;
+            font-size: 36px;
             color: #f00;
             text-shadow: 0 0 30px #f00;
             display: none;
             text-align: center;
-        }
-        
-        #start-screen {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: linear-gradient(135deg, #0a0a0f 0%, #1a0a2e 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
             z-index: 200;
         }
-        #start-screen h1 {
-            font-size: 64px;
-            color: #ff0;
-            text-shadow: 0 0 30px #ff0, 0 0 60px #f80;
-            margin-bottom: 20px;
-            animation: pulse 2s infinite;
-        }
-        #start-screen h2 {
-            font-size: 24px;
-            color: #0ff;
-            margin-bottom: 40px;
-        }
-        #start-btn {
-            padding: 20px 60px;
-            font-size: 24px;
-            background: linear-gradient(135deg, #f00, #f80);
-            border: none;
-            color: #fff;
-            border-radius: 10px;
-            cursor: pointer;
-            pointer-events: all;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 5px;
-        }
-        #start-btn:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 40px #f00;
-        }
-        #start-screen .controls-info {
-            margin-top: 40px;
-            color: #888;
-            text-align: center;
-            line-height: 2;
-        }
-        #start-screen .controls-info span { color: #ff0; }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-        
-        #enemy-warning {
-            position: absolute;
-            bottom: 80px; left: 50%;
-            transform: translateX(-50%);
-            font-size: 18px;
-            color: #f00;
-            text-shadow: 0 0 10px #f00;
-            display: none;
-        }
-        
+
         #wave-display {
             position: absolute;
             top: 50%; left: 50%;
@@ -185,176 +351,459 @@
             display: none;
             position: fixed;
             bottom: 0; left: 0;
-            width: 100%; height: 200px;
+            width: 100%; height: 220px;
             z-index: 150;
             pointer-events: none;
         }
-
         #joystick-zone {
             position: absolute;
             bottom: 20px; left: 20px;
-            width: 140px; height: 140px;
+            width: 130px; height: 130px;
             background: rgba(255,255,255,0.1);
             border: 3px solid rgba(0,255,255,0.5);
             border-radius: 50%;
             pointer-events: all;
             touch-action: none;
         }
-
         #joystick-thumb {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            width: 60px; height: 60px;
+            width: 55px; height: 55px;
             background: radial-gradient(circle, rgba(0,255,255,0.8) 0%, rgba(0,150,150,0.5) 100%);
             border: 2px solid #0ff;
             border-radius: 50%;
             box-shadow: 0 0 15px rgba(0,255,255,0.5);
             pointer-events: none;
         }
-
         #action-buttons {
             position: absolute;
-            bottom: 20px; right: 20px;
+            bottom: 20px; right: 15px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 10px;
             pointer-events: all;
         }
-
         .action-btn {
-            width: 70px; height: 70px;
+            width: 65px; height: 65px;
             border-radius: 50%;
             border: 3px solid;
-            font-size: 28px;
+            font-size: 24px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
-            transition: transform 0.1s, box-shadow 0.1s;
         }
-
-        .action-btn:active {
-            transform: scale(0.9);
-        }
-
-        #fire-btn {
-            background: rgba(255,0,0,0.6);
-            border-color: #f00;
-            box-shadow: 0 0 20px rgba(255,0,0,0.4);
-        }
-
-        #fire-btn:active {
-            box-shadow: 0 0 40px rgba(255,0,0,0.8);
-            background: rgba(255,0,0,0.9);
-        }
-
-        #fly-btn {
-            background: rgba(0,100,255,0.6);
-            border-color: #00f;
-            box-shadow: 0 0 20px rgba(0,100,255,0.4);
-            font-size: 20px;
-        }
-
-        #fly-btn.flying {
-            background: rgba(0,255,100,0.6);
-            border-color: #0f0;
-            box-shadow: 0 0 20px rgba(0,255,100,0.4);
-        }
-
-        #reload-btn {
-            background: rgba(255,150,0,0.6);
-            border-color: #f90;
-            box-shadow: 0 0 20px rgba(255,150,0,0.4);
-            font-size: 20px;
-        }
-
-        #restart-btn {
-            background: rgba(0,255,100,0.6);
-            border-color: #0f0;
-            box-shadow: 0 0 20px rgba(0,255,100,0.4);
-            font-size: 20px;
-        }
-
+        #fire-btn { background: rgba(255,0,0,0.6); border-color: #f00; }
+        #fly-btn { background: rgba(0,100,255,0.6); border-color: #00f; font-size: 18px; }
+        #reload-btn { background: rgba(255,150,0,0.6); border-color: #f90; font-size: 18px; }
+        #restart-btn { background: rgba(0,255,100,0.6); border-color: #0f0; font-size: 18px; }
         #look-zone {
             position: absolute;
             top: 0; right: 0;
-            width: 60%; height: 60%;
+            width: 55%; height: 70%;
             pointer-events: all;
             touch-action: none;
         }
+        #turret-look-zone {
+            position: absolute;
+            top: 0; left: 0;
+            width: 45%; height: 70%;
+            pointer-events: all;
+            touch-action: none;
+            background: rgba(0,255,0,0.03);
+            border-right: 1px dashed rgba(0,255,0,0.2);
+        }
+        .turret-label {
+            position: absolute;
+            top: 10px; left: 10px;
+            font-size: 12px;
+            color: rgba(0,255,0,0.5);
+            pointer-events: none;
+        }
 
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
         @media (max-width: 768px) {
             #mobile-controls { display: block; }
-            #controls { display: none; }
-            #start-screen h1 { font-size: 36px; }
-            #start-screen h2 { font-size: 18px; }
-            #start-btn { padding: 15px 40px; font-size: 18px; }
+            #controls-hint { display: none; }
         }
     </style>
 </head>
 <body>
-    <div id="start-screen">
-        <h1>🔥 BEAST BATTLE ARENA 💥</h1>
-        <h2>TANK & AIR COMBAT</h2>
-        <button id="start-btn">START BATTLE</button>
-        <div class="controls-info">
-            <span>WASD</span> - Move Tank | <span>MOUSE</span> - Aim<br>
-            <span>SPACE</span> - Fire Cannon | <span>SHIFT</span> - Switch to Air Mode<br>
-            <span>E</span> - Fire Air Strike (when in air mode)<br>
-            <span>R</span> - Reload | <span>ESC</span> - Pause
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="screen active">
+        <h1>🔥 BEAST BATTLE 💥</h1>
+        <h2>TANK COMBAT ARENA</h2>
+        <div class="auth-box">
+            <div id="auth-form">
+                <input type="text" id="username-input" placeholder="Username" maxlength="20">
+                <input type="password" id="password-input" placeholder="Password">
+                <button class="auth-btn primary" id="login-btn">LOGIN</button>
+                <button class="auth-btn secondary" id="signup-btn">SIGN UP</button>
+                <div class="auth-switch">Don't have an account? <span id="switch-auth">Sign up</span></div>
+                <div class="auth-error" id="auth-error"></div>
+            </div>
         </div>
-    </div>
-    
-    <div id="hud" style="display:none">
-        <div id="crosshair">⊕</div>
-        
-        <div id="score-panel">
-            <h2>⚔ SCORE</h2>
-            <div id="score">0</div>
-            <div id="kills">KILLS: 0</div>
-            <div id="health-bar"><div id="health-fill"></div></div>
-        </div>
-        
-        <div id="ammo-panel">
-            <h2>🔫 AMMO</h2>
-            <div id="ammo">30 / 30</div>
-            <div id="mode-display">GROUND MODE 🔴</div>
-        </div>
-        
-        <div id="controls">
-            <span>WASD</span> Move | <span>MOUSE</span> Aim | <span>SPACE</span> Fire | <span>SHIFT</span> Fly Mode | <span>R</span> Reload
-        </div>
-        
-        <div id="message"></div>
-        <div id="wave-display"></div>
-        <div id="enemy-warning">⚠ ENEMY DETECTED</div>
     </div>
 
-    <!-- Mobile Controls -->
-    <div id="mobile-controls">
-        <div id="look-zone"></div>
-        <div id="joystick-zone">
-            <div id="joystick-thumb"></div>
+    <!-- MAIN MENU -->
+    <div id="menu-screen" class="screen">
+        <h1>🔥 BEAST BATTLE 💥</h1>
+        <div class="username" id="menu-username">Player</div>
+        <div class="coin-display">🪙 <span id="menu-coins">0</span> COINS</div>
+        <div class="menu-buttons">
+            <button class="menu-btn play" id="play-btn">▶ PLAY</button>
+            <button class="menu-btn shop" id="shop-btn">🛒 SHOP</button>
+            <button class="menu-btn logout" id="logout-btn">LOGOUT</button>
         </div>
-        <div id="action-buttons">
-            <div id="fire-btn" class="action-btn">🔥</div>
-            <div id="fly-btn" class="action-btn">✈️</div>
-            <div id="reload-btn" class="action-btn">🔄</div>
-            <div id="restart-btn" class="action-btn">🔁</div>
+    </div>
+
+    <!-- SHOP -->
+    <div id="shop-screen" class="screen">
+        <div class="shop-header">
+            <button class="shop-back" id="shop-back">← BACK</button>
+            <h1>🛒 TANK SHOP</h1>
+            <div class="shop-coin">🪙 <span id="shop-coins">0</span></div>
+        </div>
+        <div class="shop-grid" id="shop-grid"></div>
+    </div>
+
+    <!-- GAME -->
+    <div id="game-screen" class="screen">
+        <div id="hud">
+            <div id="crosshair">⊕</div>
+            <div id="score-panel">
+                <h2>⚔ SCORE</h2>
+                <div id="score">0</div>
+                <div id="kills">KILLS: 0</div>
+                <div id="health-bar"><div id="health-fill"></div></div>
+            </div>
+            <div id="coin-get">+10 🪙</div>
+            <div id="ammo-panel">
+                <h2>🔫 AMMO</h2>
+                <div id="ammo">30 / 30</div>
+                <div id="mode-display">GROUND 🔴</div>
+            </div>
+            <div id="turret-info">🔫 Turret: <span id="turret-angle">0°</span> H / <span id="turret-pitch">0°</span> V</div>
+            <div id="controls-hint">
+                <span>WASD</span> Move | <span>MOUSE</span> Move Turret | <span>CLICK</span> Fire | <span>SHIFT</span> Fly | <span>R</span> Reload
+            </div>
+            <div id="message"></div>
+            <div id="wave-display"></div>
+        </div>
+
+        <!-- Mobile Controls -->
+        <div id="mobile-controls">
+            <div id="turret-look-zone">
+                <div class="turret-label">🔫 TURRET</div>
+            </div>
+            <div id="look-zone"></div>
+            <div id="joystick-zone">
+                <div id="joystick-thumb"></div>
+            </div>
+            <div id="action-buttons">
+                <div id="fire-btn" class="action-btn">🔥</div>
+                <div id="fly-btn" class="action-btn">✈️</div>
+                <div id="reload-btn" class="action-btn">🔄</div>
+                <div id="restart-btn" class="action-btn">🔁</div>
+            </div>
         </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-    // ═══════════════════════════════════════════════
-    // BEAST BATTLE ARENA - Tank & Air Combat
-    // ═══════════════════════════════════════════════
-    
+    // ═══════════════════════════════════════════════════
+    // USER DATA & AUTH
+    // ═══════════════════════════════════════════════════
+
+    const TANKS = [
+        {
+            id: 'basic',
+            name: '⚔️ Basic Tank',
+            price: 0,
+            color: 0x228833,
+            speed: 0.15,
+            damage: 25,
+            fireRate: 150,
+            ammo: 30,
+            health: 100,
+            description: 'Starter tank. Balanced stats.'
+        },
+        {
+            id: 'destroyer',
+            name: '💣 Destroyer',
+            price: 100,
+            color: 0x884422,
+            speed: 0.1,
+            damage: 50,
+            fireRate: 300,
+            ammo: 15,
+            health: 120,
+            description: 'Heavy damage, slower fire rate.'
+        },
+        {
+            id: 'speeder',
+            name: '⚡ Speeder',
+            price: 150,
+            color: 0x4488ff,
+            speed: 0.35,
+            damage: 15,
+            fireRate: 100,
+            ammo: 50,
+            health: 60,
+            description: 'Fast & nimble, lots of ammo.'
+        },
+        {
+            id: 'titan',
+            name: '🛡️ Titan',
+            price: 300,
+            color: 0x888888,
+            speed: 0.08,
+            damage: 35,
+            fireRate: 200,
+            ammo: 40,
+            health: 200,
+            description: 'Beast health pool. Slow but deadly.'
+        },
+        {
+            id: 'inferno',
+            name: '🔥 Inferno',
+            price: 500,
+            color: 0xff4400,
+            speed: 0.2,
+            damage: 40,
+            fireRate: 120,
+            ammo: 25,
+            health: 90,
+            description: 'High damage, good speed.'
+        },
+        {
+            id: 'phantom',
+            name: '👻 Phantom',
+            price: 750,
+            color: 0xaa00ff,
+            speed: 0.4,
+            damage: 30,
+            fireRate: 80,
+            ammo: 60,
+            health: 75,
+            description: 'Ghost fast. Sprays bullets.'
+        }
+    ];
+
+    let userData = null;
+
+    function loadUserData() {
+        const saved = localStorage.getItem('beastBattleUser');
+        return saved ? JSON.parse(saved) : null;
+    }
+
+    function saveUserData(data) {
+        localStorage.setItem('beastBattleUser', JSON.stringify(data));
+        userData = data;
+    }
+
+    function initAuth() {
+        const saved = loadUserData();
+        if (saved && saved.loggedIn) {
+            userData = saved;
+            showMenu();
+        } else {
+            showLogin();
+        }
+
+        document.getElementById('login-btn').addEventListener('click', doLogin);
+        document.getElementById('signup-btn').addEventListener('click', doSignup);
+        document.getElementById('switch-auth').addEventListener('click', toggleAuthMode);
+        document.getElementById('username-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('password-input').focus();
+        });
+        document.getElementById('password-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') doLogin();
+        });
+
+        document.getElementById('play-btn').addEventListener('click', startGame);
+        document.getElementById('shop-btn').addEventListener('click', showShop);
+        document.getElementById('logout-btn').addEventListener('click', doLogout);
+        document.getElementById('shop-back').addEventListener('click', showMenu);
+    }
+
+    let isSignupMode = false;
+    function toggleAuthMode() {
+        isSignupMode = !isSignupMode;
+        document.getElementById('login-btn').textContent = isSignupMode ? 'SIGN UP' : 'LOGIN';
+        document.getElementById('signup-btn').textContent = isSignupMode ? 'LOGIN' : 'SIGN UP';
+        document.getElementById('switch-auth').textContent = isSignupMode ? 'Login' : 'Sign up';
+        document.getElementById('auth-error').textContent = '';
+    }
+
+    function doLogin() {
+        const user = document.getElementById('username-input').value.trim();
+        const pass = document.getElementById('password-input').value;
+        if (!user || !pass) {
+            document.getElementById('auth-error').textContent = 'Fill in all fields!';
+            return;
+        }
+
+        const allUsers = JSON.parse(localStorage.getItem('beastBattleAllUsers') || '{}');
+        if (!allUsers[user] || allUsers[user].password !== pass) {
+            document.getElementById('auth-error').textContent = 'Invalid username or password!';
+            return;
+        }
+
+        allUsers[user].loggedIn = true;
+        saveUserData(allUsers[user]);
+        showMenu();
+    }
+
+    function doSignup() {
+        const user = document.getElementById('username-input').value.trim();
+        const pass = document.getElementById('password-input').value;
+        if (!user || !pass) {
+            document.getElementById('auth-error').textContent = 'Fill in all fields!';
+            return;
+        }
+        if (user.length < 3) {
+            document.getElementById('auth-error').textContent = 'Username must be 3+ chars!';
+            return;
+        }
+        if (pass.length < 4) {
+            document.getElementById('auth-error').textContent = 'Password must be 4+ chars!';
+            return;
+        }
+
+        const allUsers = JSON.parse(localStorage.getItem('beastBattleAllUsers') || '{}');
+        if (allUsers[user]) {
+            document.getElementById('auth-error').textContent = 'Username already taken!';
+            return;
+        }
+
+        const newUser = {
+            username: user,
+            password: pass,
+            coins: 50,
+            ownedTanks: ['basic'],
+            equippedTank: 'basic',
+            kills: 0,
+            loggedIn: true
+        };
+        allUsers[user] = newUser;
+        saveUserData(newUser);
+        showMenu();
+    }
+
+    function doLogout() {
+        if (userData) {
+            userData.loggedIn = false;
+            const allUsers = JSON.parse(localStorage.getItem('beastBattleAllUsers') || '{}');
+            allUsers[userData.username] = userData;
+            localStorage.setItem('beastBattleAllUsers', JSON.stringify(allUsers));
+        }
+        userData = null;
+        showLogin();
+    }
+
+    function showLogin() {
+        document.getElementById('username-input').value = '';
+        document.getElementById('password-input').value = '';
+        document.getElementById('auth-error').textContent = '';
+        isSignupMode = false;
+        document.getElementById('login-btn').textContent = 'LOGIN';
+        document.getElementById('signup-btn').textContent = 'SIGN UP';
+        document.getElementById('switch-auth').textContent = 'Sign up';
+        showScreen('login-screen');
+    }
+
+    function showMenu() {
+        document.getElementById('menu-username').textContent = '👤 ' + userData.username;
+        document.getElementById('menu-coins').textContent = userData.coins;
+        showScreen('menu-screen');
+    }
+
+    function showShop() {
+        document.getElementById('shop-coins').textContent = userData.coins;
+        renderShop();
+        showScreen('shop-screen');
+    }
+
+    function renderShop() {
+        const grid = document.getElementById('shop-grid');
+        grid.innerHTML = '';
+        for (const tank of TANKS) {
+            const owned = userData.ownedTanks.includes(tank.id);
+            const equipped = userData.equippedTank === tank.id;
+            const canBuy = userData.coins >= tank.price;
+
+            const card = document.createElement('div');
+            card.className = 'tank-card' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '');
+            card.innerHTML = `
+                <div class="tank-preview" style="color: #${tank.color.toString(16).padStart(6,'0')}">🎮</div>
+                <div class="tank-name">${tank.name}</div>
+                <div class="tank-stats">
+                    ⚔️ DMG: ${tank.damage} | 🏃 SPD: ${Math.round(tank.speed*100)}%<br>
+                    🔫 AMMO: ${tank.ammo} | ❤️ HP: ${tank.health}
+                </div>
+                ${!owned ? `<div class="tank-price">🪙 ${tank.price}</div>
+                    <button class="tank-btn buy-btn" data-id="${tank.id}" ${!canBuy ? 'disabled style="opacity:0.5"' : ''}>BUY</button>`
+                    : equipped ? '<div class="equipped-label">✅ EQUIPPED</div>'
+                    : `<button class="tank-btn equip-btn" data-id="${tank.id}">EQUIP</button>`}
+            `;
+            grid.appendChild(card);
+        }
+
+        grid.querySelectorAll('.buy-btn').forEach(btn => {
+            btn.addEventListener('click', () => buyTank(btn.dataset.id));
+        });
+        grid.querySelectorAll('.equip-btn').forEach(btn => {
+            btn.addEventListener('click', () => equipTank(btn.dataset.id));
+        });
+    }
+
+    function buyTank(id) {
+        const tank = TANKS.find(t => t.id === id);
+        if (!tank || userData.ownedTanks.includes(id)) return;
+        if (userData.coins < tank.price) return;
+
+        userData.coins -= tank.price;
+        userData.ownedTanks.push(id);
+        saveUserData(userData);
+
+        // Update all users
+        const allUsers = JSON.parse(localStorage.getItem('beastBattleAllUsers') || '{}');
+        allUsers[userData.username] = userData;
+        localStorage.setItem('beastBattleAllUsers', JSON.stringify(allUsers));
+
+        document.getElementById('shop-coins').textContent = userData.coins;
+        renderShop();
+    }
+
+    function equipTank(id) {
+        if (!userData.ownedTanks.includes(id)) return;
+        userData.equippedTank = id;
+        saveUserData(userData);
+        const allUsers = JSON.parse(localStorage.getItem('beastBattleAllUsers') || '{}');
+        allUsers[userData.username] = userData;
+        localStorage.setItem('beastBattleAllUsers', JSON.stringify(allUsers));
+        renderShop();
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // ═══════════════════════════════════════════════════
+    // GAME ENGINE
+    // ═══════════════════════════════════════════════════
+
     let scene, camera, renderer;
-    let tank, bullets = [], enemyTanks = [], enemyPlanes = [], explosions = [];
+    let tank, turret, barrel;
+    let bullets = [], enemyTanks = [], enemyPlanes = [], explosions = [];
     let ground, buildings = [], obstacles = [];
     let score = 0, kills = 0, health = 100, ammo = 30, maxAmmo = 30;
     let isFlying = false;
@@ -362,30 +811,35 @@
     let wave = 1, enemiesPerWave = 3;
     let lastShot = 0, shotCooldown = 150;
     let keys = {}, mouseX = 0, mouseY = 0;
-    
-    const enemies = [];
-    
-    function init() {
-        // Scene
+
+    // Turret angles
+    let turretRotationY = 0;  // horizontal
+    let turretRotationX = 0;  // vertical (pitch)
+    const TURRET_PITCH_MIN = -0.3;
+    const TURRET_PITCH_MAX = 0.5;
+
+    function getTankStats() {
+        const tankData = TANKS.find(t => t.id === userData.equippedTank) || TANKS[0];
+        return tankData;
+    }
+
+    function initGame() {
         scene = new THREE.Scene();
         scene.background = new THREE.Color(0x0a0a1a);
         scene.fog = new THREE.Fog(0x0a0a1a, 50, 300);
-        
-        // Camera
+
         camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 15, 30);
-        
-        // Renderer
+
         renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         document.body.appendChild(renderer.domElement);
-        
-        // Lights
+
         const ambientLight = new THREE.AmbientLight(0x404060, 0.5);
         scene.add(ambientLight);
-        
+
         const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
         directionalLight.position.set(50, 100, 50);
         directionalLight.castShadow = true;
@@ -398,46 +852,40 @@
         directionalLight.shadow.camera.top = 100;
         directionalLight.shadow.camera.bottom = -100;
         scene.add(directionalLight);
-        
-        // Point lights for atmosphere
+
         const redLight = new THREE.PointLight(0xff0044, 1, 100);
         redLight.position.set(-30, 20, -30);
         scene.add(redLight);
-        
+
         const blueLight = new THREE.PointLight(0x00ffff, 1, 100);
         blueLight.position.set(30, 20, 30);
         scene.add(blueLight);
-        
-        // Ground
+
         createGround();
-        
-        // Create player tank
         createTank();
-        
-        // Create environment
         createEnvironment();
-        
-        // Spawn initial enemies
         spawnWave();
-        
-        // Event listeners
+
         document.addEventListener('keydown', (e) => keys[e.code] = true);
         document.addEventListener('keyup', (e) => keys[e.code] = false);
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('click', onMouseClick);
         document.addEventListener('keydown', onKeyPress);
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Escape' && gameStarted) {
+                doLogout();
+                restartGame();
+                showMenu();
+            }
+        });
         window.addEventListener('resize', onWindowResize);
-        
-        // Start button
-        document.getElementById('start-btn').addEventListener('click', startGame);
-        
+
+        setupMobileControls();
         animate();
     }
-    
+
     function createGround() {
         const groundGeo = new THREE.PlaneGeometry(400, 400, 50, 50);
-        
-        // Create grid texture
         const canvas = document.createElement('canvas');
         canvas.width = 512;
         canvas.height = 512;
@@ -447,46 +895,27 @@
         ctx.strokeStyle = '#2a2a4e';
         ctx.lineWidth = 2;
         for(let i = 0; i <= 16; i++) {
-            ctx.beginPath();
-            ctx.moveTo(i * 32, 0);
-            ctx.lineTo(i * 32, 512);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(0, i * 32);
-            ctx.lineTo(512, i * 32);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(i*32, 0); ctx.lineTo(i*32, 512); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, i*32); ctx.lineTo(512, i*32); ctx.stroke();
         }
-        
         const groundTex = new THREE.CanvasTexture(canvas);
         groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
         groundTex.repeat.set(20, 20);
-        
-        const groundMat = new THREE.MeshStandardMaterial({
-            map: groundTex,
-            roughness: 0.9,
-            metalness: 0.1
-        });
-        
+        const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.9, metalness: 0.1 });
         ground = new THREE.Mesh(groundGeo, groundMat);
         ground.rotation.x = -Math.PI / 2;
         ground.receiveShadow = true;
         scene.add(ground);
-        
-        // Add some height variation
-        const positions = groundGeo.attributes.position.array;
-        for(let i = 0; i < positions.length; i += 3) {
-            positions[i + 2] += Math.random() * 0.5;
-        }
-        groundGeo.computeVertexNormals();
     }
-    
+
     function createTank() {
+        const stats = getTankStats();
         tank = new THREE.Group();
-        
+
         // Tank body
         const bodyGeo = new THREE.BoxGeometry(4, 1.5, 6);
-        const bodyMat = new THREE.MeshStandardMaterial({ 
-            color: 0x228833,
+        const bodyMat = new THREE.MeshStandardMaterial({
+            color: stats.color,
             metalness: 0.6,
             roughness: 0.3
         });
@@ -494,31 +923,33 @@
         body.position.y = 1;
         body.castShadow = true;
         tank.add(body);
-        
-        // Tank turret
-        const turretGeo = new THREE.CylinderGeometry(1.2, 1.5, 1, 8);
-        const turret = new THREE.Mesh(turretGeo, bodyMat);
+
+        // Turret GROUP (rotates independently)
+        turret = new THREE.Group();
         turret.position.y = 2;
-        turret.castShadow = true;
         tank.add(turret);
-        
-        // Tank barrel
+
+        const turretGeo = new THREE.CylinderGeometry(1.2, 1.5, 1, 8);
+        const turretMesh = new THREE.Mesh(turretGeo, bodyMat);
+        turretMesh.castShadow = true;
+        turret.add(turretMesh);
+
+        // Barrel (child of turret, so it rotates with turret)
         const barrelGeo = new THREE.CylinderGeometry(0.2, 0.2, 4, 8);
-        const barrelMat = new THREE.MeshStandardMaterial({ 
+        const barrelMat = new THREE.MeshStandardMaterial({
             color: 0x333333,
             metalness: 0.8,
             roughness: 0.2
         });
-        const barrel = new THREE.Mesh(barrelGeo, barrelMat);
+        barrel = new THREE.Mesh(barrelGeo, barrelMat);
         barrel.rotation.x = Math.PI / 2;
-        barrel.position.set(0, 2, 3.5);
+        barrel.position.set(0, 0, 2);
         barrel.castShadow = true;
-        tank.add(barrel);
-        
+        turret.add(barrel);
+
         // Tank wheels
         const wheelGeo = new THREE.CylinderGeometry(0.6, 0.6, 0.4, 12);
         const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
-        
         for(let i = -1; i <= 1; i++) {
             for(let j = -1; j <= 1; j++) {
                 const wheel = new THREE.Mesh(wheelGeo, wheelMat);
@@ -528,239 +959,188 @@
                 tank.add(wheel);
             }
         }
-        
+
         // Engine glow
         const engineGeo = new THREE.BoxGeometry(1, 0.5, 1);
         const engineMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
         const engine = new THREE.Mesh(engineGeo, engineMat);
         engine.position.set(0, 1, -3);
         tank.add(engine);
-        
-        // Airplane mode wings (hidden initially)
+
+        // Wings for flying
         const wingGeo = new THREE.BoxGeometry(8, 0.1, 2);
-        const wingMat = new THREE.MeshStandardMaterial({ 
-            color: 0x4488cc,
-            metalness: 0.7,
-            roughness: 0.3
+        const wingMat = new THREE.MeshStandardMaterial({
+            color: 0x4488cc, metalness: 0.7, roughness: 0.3
         });
         const wings = new THREE.Mesh(wingGeo, wingMat);
         wings.position.set(0, 2.5, 0);
         wings.visible = false;
         wings.name = 'wings';
         tank.add(wings);
-        
+
         tank.position.y = 0;
         scene.add(tank);
+
+        // Apply tank stats
+        maxAmmo = stats.ammo;
+        ammo = maxAmmo;
+        shotCooldown = stats.fireRate;
+        health = stats.health;
     }
-    
+
     function createEnvironment() {
-        // Buildings
         const buildingColors = [0x334455, 0x443366, 0x334433, 0x443344];
-        
         for(let i = 0; i < 30; i++) {
             const w = 3 + Math.random() * 8;
             const h = 5 + Math.random() * 20;
             const d = 3 + Math.random() * 8;
-            
             const buildingGeo = new THREE.BoxGeometry(w, h, d);
             const buildingMat = new THREE.MeshStandardMaterial({
                 color: buildingColors[Math.floor(Math.random() * buildingColors.length)],
-                roughness: 0.8,
-                metalness: 0.2
+                roughness: 0.8, metalness: 0.2
             });
-            
             const building = new THREE.Mesh(buildingGeo, buildingMat);
-            
             let x, z;
             do {
                 x = (Math.random() - 0.5) * 200;
                 z = (Math.random() - 0.5) * 200;
             } while(Math.abs(x) < 20 && Math.abs(z) < 20);
-            
             building.position.set(x, h/2, z);
             building.castShadow = true;
             building.receiveShadow = true;
             buildings.push(building);
             scene.add(building);
-            
-            // Add windows
-            const windowGeo = new THREE.PlaneGeometry(0.5, 0.8);
-            for(let wy = 2; wy < h - 1; wy += 2) {
-                for(let side = -1; side <= 1; side += 2) {
-                    for(let wx = -w/3; wx <= w/3; wx += w/3) {
-                        if(Math.random() > 0.3) {
-                            const windowMat = new THREE.MeshBasicMaterial({
-                                color: Math.random() > 0.5 ? 0xffff88 : 0x888888
-                            });
-                            const win = new THREE.Mesh(windowGeo, windowMat);
-                            win.position.set(wx, wy - h/2, side * (d/2 + 0.01));
-                            if(side < 0) win.rotation.y = Math.PI;
-                            building.add(win);
-                        }
-                    }
-                }
-            }
         }
-        
-        // Obstacles (crates, barriers)
+
         for(let i = 0; i < 50; i++) {
             const size = 1 + Math.random() * 2;
             const obstacleGeo = new THREE.BoxGeometry(size, size, size);
             const obstacleMat = new THREE.MeshStandardMaterial({
-                color: Math.random() > 0.5 ? 0x8b4513 : 0x555555,
-                roughness: 0.9
+                color: Math.random() > 0.5 ? 0x8b4513 : 0x555555, roughness: 0.9
             });
-            
             const obstacle = new THREE.Mesh(obstacleGeo, obstacleMat);
-            
             let x, z;
             do {
                 x = (Math.random() - 0.5) * 180;
                 z = (Math.random() - 0.5) * 180;
             } while(Math.abs(x) < 15 && Math.abs(z) < 15);
-            
             obstacle.position.set(x, size/2, z);
             obstacle.rotation.y = Math.random() * Math.PI;
             obstacle.castShadow = true;
             obstacles.push(obstacle);
             scene.add(obstacle);
         }
-        
-        // Decorative barrels
+
         for(let i = 0; i < 20; i++) {
             const barrelGeo = new THREE.CylinderGeometry(0.5, 0.5, 1.5, 8);
             const barrelMat = new THREE.MeshStandardMaterial({
-                color: Math.random() > 0.5 ? 0xff4444 : 0x4444ff,
-                roughness: 0.7
+                color: Math.random() > 0.5 ? 0xff4444 : 0x4444ff, roughness: 0.7
             });
-            
             const barrel = new THREE.Mesh(barrelGeo, barrelMat);
-            barrel.position.set(
-                (Math.random() - 0.5) * 150,
-                0.75,
-                (Math.random() - 0.5) * 150
-            );
+            barrel.position.set((Math.random()-0.5)*150, 0.75, (Math.random()-0.5)*150);
             barrel.castShadow = true;
             scene.add(barrel);
         }
     }
-    
+
     function createEnemyTank(x, z) {
+        const stats = getTankStats();
         const enemy = new THREE.Group();
-        
-        // Body
         const bodyGeo = new THREE.BoxGeometry(3.5, 1.2, 5);
-        const bodyMat = new THREE.MeshStandardMaterial({ 
-            color: 0x884422,
-            metalness: 0.5,
-            roughness: 0.4
-        });
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x884422, metalness: 0.5, roughness: 0.4 });
         const body = new THREE.Mesh(bodyGeo, bodyMat);
         body.position.y = 0.8;
         body.castShadow = true;
         enemy.add(body);
-        
-        // Turret
-        const turretGeo = new THREE.CylinderGeometry(1, 1.2, 0.8, 8);
-        const turret = new THREE.Mesh(turretGeo, bodyMat);
-        turret.position.y = 1.8;
-        turret.castShadow = true;
-        enemy.add(turret);
-        
-        // Barrel
-        const barrelGeo = new THREE.CylinderGeometry(0.15, 0.15, 3, 8);
-        const barrelMat = new THREE.MeshStandardMaterial({ 
-            color: 0x222222,
-            metalness: 0.8,
-            roughness: 0.2
-        });
-        const barrel = new THREE.Mesh(barrelGeo, barrelMat);
-        barrel.rotation.x = Math.PI / 2;
-        barrel.position.set(0, 1.8, 3);
-        enemy.add(barrel);
-        
+
+        const turretE = new THREE.Group();
+        turretE.position.y = 1.8;
+        const turretGeoE = new THREE.CylinderGeometry(1, 1.2, 0.8, 8);
+        const turretMeshE = new THREE.Mesh(turretGeoE, bodyMat);
+        turretMeshE.castShadow = true;
+        turretE.add(turretMeshE);
+
+        const barrelGeoE = new THREE.CylinderGeometry(0.15, 0.15, 3, 8);
+        const barrelMatE = new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.8, roughness: 0.2 });
+        const barrelE = new THREE.Mesh(barrelGeoE, barrelMatE);
+        barrelE.rotation.x = Math.PI / 2;
+        barrelE.position.set(0, 0, 2);
+        turretE.add(barrelE);
+        enemy.add(turretE);
+
         enemy.position.set(x, 0, z);
-        enemy.userData = { health: 50 + wave * 10, speed: 0.03 + wave * 0.005, lastShot: 0 };
-        
+        enemy.userData = {
+            health: 50 + wave * 10,
+            speed: 0.03 + wave * 0.005,
+            lastShot: 0,
+            turretRef: turretE
+        };
         scene.add(enemy);
         enemyTanks.push(enemy);
     }
-    
+
     function createEnemyPlane(x, z) {
-        const plane = new THREE.Group();
-        
-        // Fuselage
+        const enemy = new THREE.Group();
         const fuselageGeo = new THREE.CylinderGeometry(0.5, 0.3, 5, 8);
-        const planeMat = new THREE.MeshStandardMaterial({ 
-            color: 0x882222,
-            metalness: 0.6,
-            roughness: 0.3
-        });
+        const planeMat = new THREE.MeshStandardMaterial({ color: 0x882222, metalness: 0.6, roughness: 0.3 });
         const fuselage = new THREE.Mesh(fuselageGeo, planeMat);
         fuselage.rotation.x = Math.PI / 2;
         fuselage.castShadow = true;
-        plane.add(fuselage);
-        
-        // Wings
+        enemy.add(fuselage);
+
         const wingGeo = new THREE.BoxGeometry(8, 0.1, 1.5);
         const wings = new THREE.Mesh(wingGeo, planeMat);
         wings.castShadow = true;
-        plane.add(wings);
-        
-        // Tail
+        enemy.add(wings);
+
         const tailGeo = new THREE.BoxGeometry(2, 0.1, 0.8);
         const tail = new THREE.Mesh(tailGeo, planeMat);
         tail.position.set(0, 0, -2);
-        plane.add(tail);
-        
-        // Vertical tail
+        enemy.add(tail);
+
         const vTailGeo = new THREE.BoxGeometry(0.1, 1.2, 0.8);
         const vTail = new THREE.Mesh(vTailGeo, planeMat);
         vTail.position.set(0, 0.6, -2);
-        plane.add(vTail);
-        
-        plane.position.set(x, 15 + Math.random() * 10, z);
-        plane.userData = { 
-            health: 30 + wave * 5, 
-            speed: 0.08 + wave * 0.01, 
+        enemy.add(vTail);
+
+        enemy.position.set(x, 15 + Math.random() * 10, z);
+        enemy.userData = {
+            health: 30 + wave * 5,
+            speed: 0.08 + wave * 0.01,
             lastShot: 0,
             verticalSpeed: (Math.random() - 0.5) * 0.1
         };
-        
-        scene.add(plane);
-        enemyPlanes.push(plane);
+        scene.add(enemy);
+        enemyPlanes.push(enemy);
     }
-    
+
     function spawnWave() {
         const enemyCount = enemiesPerWave + Math.floor(wave * 1.5);
-        
         for(let i = 0; i < enemyCount; i++) {
             const angle = Math.random() * Math.PI * 2;
             const dist = 60 + Math.random() * 40;
             const x = Math.cos(angle) * dist;
             const z = Math.sin(angle) * dist;
-            
             if(Math.random() > 0.4) {
                 createEnemyTank(x, z);
             } else {
                 createEnemyPlane(x, z);
             }
         }
-        
         showWaveDisplay(`WAVE ${wave} - ${enemyCount} ENEMIES`);
     }
-    
+
     function showWaveDisplay(text) {
         const display = document.getElementById('wave-display');
         display.textContent = text;
         display.style.display = 'block';
         setTimeout(() => display.style.display = 'none', 2000);
     }
-    
+
     function createBullet(x, y, z, dirX, dirY, dirZ, isEnemy = false) {
         const bulletGeo = new THREE.SphereGeometry(0.2, 8, 8);
-        const bulletMat = new THREE.MeshBasicMaterial({ 
-            color: isEnemy ? 0xff4444 : 0xffff00 
+        const bulletMat = new THREE.MeshBasicMaterial({
+            color: isEnemy ? 0xff4444 : 0xffff00
         });
         const bullet = new THREE.Mesh(bulletGeo, bulletMat);
         bullet.position.set(x, y, z);
@@ -772,201 +1152,182 @@
         scene.add(bullet);
         bullets.push(bullet);
     }
-    
+
     function createExplosion(x, y, z, size = 1) {
         const explosion = new THREE.Group();
-        
-        // Core
         const coreGeo = new THREE.SphereGeometry(0.5 * size, 16, 16);
         const coreMat = new THREE.MeshBasicMaterial({ color: 0xffff00 });
         const core = new THREE.Mesh(coreGeo, coreMat);
         explosion.add(core);
-        
-        // Outer glow
         const glowGeo = new THREE.SphereGeometry(1 * size, 16, 16);
-        const glowMat = new THREE.MeshBasicMaterial({ 
-            color: 0xff4400,
-            transparent: true,
-            opacity: 0.5
+        const glowMat = new THREE.MeshBasicMaterial({
+            color: 0xff4400, transparent: true, opacity: 0.5
         });
         const glow = new THREE.Mesh(glowGeo, glowMat);
         explosion.add(glow);
-        
         explosion.position.set(x, y, z);
         explosion.userData = { life: 30 };
         scene.add(explosion);
         explosions.push(explosion);
     }
-    
+
     function updateBullets() {
+        const stats = getTankStats();
         for(let i = bullets.length - 1; i >= 0; i--) {
             const bullet = bullets[i];
-            
             bullet.position.add(bullet.userData.velocity);
             bullet.userData.life--;
-            
-            // Check collision with enemies (player bullets)
+
             if(!bullet.userData.isEnemy) {
-                // Check enemy tanks
                 for(let j = enemyTanks.length - 1; j >= 0; j--) {
                     const enemy = enemyTanks[j];
                     if(bullet.position.distanceTo(enemy.position) < 3) {
-                        enemy.userData.health -= 25;
+                        enemy.userData.health -= stats.damage;
                         createExplosion(bullet.position.x, bullet.position.y, bullet.position.z, 0.3);
                         bullets.splice(i, 1);
-                        
                         if(enemy.userData.health <= 0) {
                             createExplosion(enemy.position.x, enemy.position.y + 1, enemy.position.z, 2);
                             scene.remove(enemy);
                             enemyTanks.splice(j, 1);
-                            score += 100;
-                            kills++;
-                            updateHUD();
+                            onKill();
                         }
                         break;
                     }
                 }
-                
-                // Check enemy planes
-                for(let j = enemyPlanes.length - 1; j >= 0; j--) {
-                    const plane = enemyPlanes[j];
-                    if(bullet.position.distanceTo(plane.position) < 3) {
-                        plane.userData.health -= 30;
-                        createExplosion(bullet.position.x, bullet.position.y, bullet.position.z, 0.3);
-                        bullets.splice(i, 1);
-                        
-                        if(plane.userData.health <= 0) {
-                            createExplosion(plane.position.x, plane.position.y, plane.position.z, 2);
-                            scene.remove(plane);
-                            enemyPlanes.splice(j, 1);
-                            score += 150;
-                            kills++;
-                            updateHUD();
+                if(bullets[i]) {
+                    for(let j = enemyPlanes.length - 1; j >= 0; j--) {
+                        const plane = enemyPlanes[j];
+                        if(bullet.position.distanceTo(plane.position) < 3) {
+                            plane.userData.health -= stats.damage;
+                            createExplosion(bullet.position.x, bullet.position.y, bullet.position.z, 0.3);
+                            bullets.splice(i, 1);
+                            if(plane.userData.health <= 0) {
+                                createExplosion(plane.position.x, plane.position.y, plane.position.z, 2);
+                                scene.remove(plane);
+                                enemyPlanes.splice(j, 1);
+                                onKill();
+                            }
+                            break;
                         }
-                        break;
                     }
                 }
             } else {
-                // Enemy bullets hit player
                 if(bullet.position.distanceTo(tank.position) < 3) {
                     health -= 10;
                     createExplosion(bullet.position.x, bullet.position.y, bullet.position.z, 0.3);
                     bullets.splice(i, 1);
                     updateHUD();
-                    
-                    if(health <= 0) {
-                        gameOver();
-                    }
+                    if(health <= 0) gameOver();
                     continue;
                 }
             }
-            
-            // Check collision with buildings/obstacles
+
             for(const building of buildings) {
                 const bPos = building.position;
-                const bSize = new THREE.Vector3(4, 20, 4);
-                if(bullet.position.x > bPos.x - bSize.x && bullet.position.x < bPos.x + bSize.x &&
-                   bullet.position.y > bPos.y - bSize.y && bullet.position.y < bPos.y + bSize.y &&
-                   bullet.position.z > bPos.z - bSize.z && bullet.position.z < bPos.z + bSize.z) {
+                if(bullet.position.x > bPos.x - 4 && bullet.position.x < bPos.x + 4 &&
+                   bullet.position.y > bPos.y - 20 && bullet.position.y < bPos.y + 20 &&
+                   bullet.position.z > bPos.z - 4 && bullet.position.z < bPos.z + 4) {
                     createExplosion(bullet.position.x, bullet.position.y, bullet.position.z, 0.2);
                     bullets.splice(i, 1);
                     break;
                 }
             }
-            
+
             if(bullet.userData.life <= 0 || bullet.position.y < 0) {
                 scene.remove(bullet);
                 bullets.splice(i, 1);
             }
         }
     }
-    
+
+    function onKill() {
+        const stats = getTankStats();
+        kills++;
+        score += 100;
+        userData.coins += 10;
+        userData.kills++;
+        saveUserData(userData);
+        updateHUD();
+        showCoinPopup();
+    }
+
+    function showCoinPopup() {
+        const popup = document.getElementById('coin-get');
+        popup.style.display = 'block';
+        popup.style.opacity = '1';
+        setTimeout(() => {
+            popup.style.opacity = '0';
+            setTimeout(() => popup.style.display = 'none', 300);
+        }, 800);
+    }
+
     function updateExplosions() {
         for(let i = explosions.length - 1; i >= 0; i--) {
             const exp = explosions[i];
             exp.userData.life--;
-            
             exp.scale.multiplyScalar(1.1);
-            exp.children[0].material.opacity = exp.userData.life / 30;
-            exp.children[1].material.opacity = exp.userData.life / 60;
-            
+            if(exp.children[0]) exp.children[0].material.opacity = exp.userData.life / 30;
+            if(exp.children[1]) exp.children[1].material.opacity = exp.userData.life / 60;
             if(exp.userData.life <= 0) {
                 scene.remove(exp);
                 explosions.splice(i, 1);
             }
         }
     }
-    
+
     function updateEnemies() {
         const now = Date.now();
-        
-        // Update enemy tanks
         for(const enemy of enemyTanks) {
             const dir = new THREE.Vector3();
             dir.subVectors(tank.position, enemy.position);
             dir.y = 0;
             const dist = dir.length();
             dir.normalize();
-            
-            // Move towards player
             if(dist > 15) {
                 enemy.position.x += dir.x * enemy.userData.speed;
                 enemy.position.z += dir.z * enemy.userData.speed;
             }
-            
-            // Look at player
-            enemy.lookAt(tank.position.x, enemy.position.y, tank.position.z);
-            
-            // Shoot at player
+            // Enemy turret follows player
+            if(enemy.userData.turretRef) {
+                enemy.userData.turretRef.lookAt(tank.position.x, enemy.userData.turretRef.position.y + enemy.position.y, tank.position.z);
+            }
             if(dist < 50 && now - enemy.userData.lastShot > 2000) {
                 const bulletDir = dir.clone();
-                bulletDir.y = (tank.position.y + 1 - enemy.position.y) / dist;
+                bulletDir.y = (tank.position.y + 1 - enemy.position.y - 2) / dist;
                 bulletDir.normalize();
                 createBullet(
                     enemy.position.x, enemy.position.y + 2, enemy.position.z,
-                    bulletDir.x, bulletDir.y, bulletDir.z,
-                    true
+                    bulletDir.x, bulletDir.y, bulletDir.z, true
                 );
                 enemy.userData.lastShot = now;
             }
         }
-        
-        // Update enemy planes
+
         for(const plane of enemyPlanes) {
             const dir = new THREE.Vector3();
             dir.subVectors(tank.position, plane.position);
             const dist = dir.length();
             dir.normalize();
-            
-            // Move towards player
             plane.position.x += dir.x * plane.userData.speed;
             plane.position.z += dir.z * plane.userData.speed;
-            
-            // Vertical movement
             plane.position.y += plane.userData.verticalSpeed;
             if(plane.position.y > 30 || plane.position.y < 10) {
                 plane.userData.verticalSpeed *= -1;
             }
-            
-            // Look at player
             plane.lookAt(tank.position.x, plane.position.y, tank.position.z);
             plane.rotateX(Math.PI / 2);
-            
-            // Shoot at player
             if(dist < 60 && now - plane.userData.lastShot > 1500) {
                 const bulletDir = dir.clone();
                 bulletDir.y = (tank.position.y + 1 - plane.position.y) / dist;
                 bulletDir.normalize();
                 createBullet(
                     plane.position.x, plane.position.y, plane.position.z,
-                    bulletDir.x, bulletDir.y, bulletDir.z,
-                    true
+                    bulletDir.x, bulletDir.y, bulletDir.z, true
                 );
                 plane.userData.lastShot = now;
             }
         }
-        
-        // Check if wave is complete
+
         if(enemyTanks.length === 0 && enemyPlanes.length === 0) {
             wave++;
             enemiesPerWave = Math.floor(3 + wave * 1.5);
@@ -975,11 +1336,11 @@
             setTimeout(spawnWave, 2000);
         }
     }
-    
+
     function updateTank() {
-        const speed = isFlying ? 0.5 : 0.15;
-        
-        // Movement
+        const stats = getTankStats();
+        const speed = isFlying ? 0.5 : stats.speed;
+
         if(keys['KeyW']) {
             tank.position.x -= Math.sin(tank.rotation.y) * speed;
             tank.position.z -= Math.cos(tank.rotation.y) * speed;
@@ -994,12 +1355,10 @@
         if(keys['KeyD']) {
             tank.rotation.y -= 0.03;
         }
-        
-        // Bounds
+
         tank.position.x = Math.max(-90, Math.min(90, tank.position.x));
         tank.position.z = Math.max(-90, Math.min(90, tank.position.z));
-        
-        // Flying mode
+
         if(isFlying) {
             tank.position.y = 15;
             if(keys['KeyW']) tank.position.y += 0.3;
@@ -1008,400 +1367,360 @@
         } else {
             tank.position.y = 0;
         }
-        
-        // Switch wings visibility
+
         const wings = tank.getObjectByName('wings');
         if(wings) wings.visible = isFlying;
-        
-        // Show enemy warning
-        const nearestEnemy = [...enemyTanks, ...enemyPlanes].reduce((nearest, e) => {
-            const dist = tank.position.distanceTo(e.position);
-            return (!nearest || dist < nearest.dist) ? { obj: e, dist } : nearest;
-        }, null);
-        
-        document.getElementById('enemy-warning').style.display = 
-            (nearestEnemy && nearestEnemy.dist < 30) ? 'block' : 'none';
     }
-    
+
+    function updateTurret() {
+        // Turret horizontal follows mouse
+        const targetRotY = -mouseX * Math.PI * 1.5;
+        turretRotationY += (targetRotY - turretRotationY) * 0.1;
+
+        // Turret vertical follows mouse Y
+        const targetRotX = mouseY * TURRET_PITCH_MAX * 2;
+        turretRotationX += (targetRotX - turretRotationX) * 0.1;
+        turretRotationX = Math.max(TURRET_PITCH_MIN, Math.min(TURRET_PITCH_MAX, turretRotationX));
+
+        turret.rotation.y = tank.rotation.y + turretRotationY;
+        turret.rotation.x = turretRotationX;
+
+        // Update HUD
+        const hDeg = Math.round((turretRotationY * 180 / Math.PI) % 360);
+        const vDeg = Math.round(turretRotationX * 180 / Math.PI);
+        document.getElementById('turret-angle').textContent = hDeg + '°';
+        document.getElementById('turret-pitch').textContent = vDeg + '°';
+    }
+
     function updateCamera() {
         const offset = new THREE.Vector3(0, isFlying ? 10 : 8, isFlying ? -15 : -12);
         offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), tank.rotation.y);
-        
         camera.position.lerp(tank.position.clone().add(offset), 0.05);
         camera.lookAt(tank.position.x, tank.position.y + (isFlying ? 0 : 2), tank.position.z);
     }
-    
+
     function updateHUD() {
         document.getElementById('score').textContent = score;
         document.getElementById('kills').textContent = `KILLS: ${kills}`;
-        document.getElementById('health-fill').style.width = `${health}%`;
+        document.getElementById('health-fill').style.width = `${(health / getTankStats().health) * 100}%`;
         document.getElementById('ammo').textContent = `${ammo} / ${maxAmmo}`;
-        document.getElementById('mode-display').textContent = 
-            isFlying ? 'AIR MODE 🔵' : 'GROUND MODE 🔴';
+        document.getElementById('mode-display').textContent = isFlying ? 'AIR 🔵' : 'GROUND 🔴';
     }
-    
+
     function onMouseMove(e) {
         if(!gameStarted || gamePaused) return;
-        
         mouseX = (e.clientX / window.innerWidth) * 2 - 1;
         mouseY = (e.clientY / window.innerHeight) * 2 - 1;
-        
-        // Rotate tank based on mouse position
-        tank.rotation.y -= mouseX * 0.02;
     }
-    
+
     function onMouseClick(e) {
         if(!gameStarted || gamePaused) return;
         if(e.target.id === 'start-btn') return;
-        
+        if(e.target.closest('#mobile-controls')) return;
+
+        const stats = getTankStats();
         const now = Date.now();
         if(now - lastShot < shotCooldown) return;
         if(ammo <= 0) return;
-        
+
         lastShot = now;
         ammo--;
         updateHUD();
-        
-        // Calculate shooting direction
+
+        // Shoot in direction turret is facing
         const dir = new THREE.Vector3(0, 0, 1);
-        dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), tank.rotation.y);
-        
-        // Add slight upward angle for ground mode
-        if(!isFlying) {
-            dir.y = 0.1;
-        }
-        
+        dir.applyQuaternion(turret.quaternion);
+        dir.y += isFlying ? 0 : 0.05;
         dir.normalize();
-        
+
         const bulletStart = tank.position.clone();
-        bulletStart.y += 2;
-        
-        createBullet(
-            bulletStart.x, bulletStart.y, bulletStart.z,
-            dir.x, dir.y, dir.z,
-            false
-        );
-        
-        // Visual feedback
+        bulletStart.y += 2.5;
+        bulletStart.x += dir.x * 2;
+        bulletStart.z += dir.z * 2;
+
+        createBullet(bulletStart.x, bulletStart.y, bulletStart.z, dir.x, dir.y, dir.z, false);
+
         document.getElementById('crosshair').style.color = '#fff';
-        setTimeout(() => {
-            document.getElementById('crosshair').style.color = '#0f0';
-        }, 50);
+        setTimeout(() => { document.getElementById('crosshair').style.color = '#f00'; }, 50);
     }
 
-    // Shoot towards where you tapped on screen (mobile)
     function shootAtScreenPosition(screenX, screenY) {
-        if (!gameStarted || gamePaused) return;
-        if (ammo <= 0) return;
+        if(!gameStarted || gamePaused) return;
+        if(ammo <= 0) return;
 
         const now = Date.now();
-        if (now - lastShot < shotCooldown) return;
+        if(now - lastShot < shotCooldown) return;
 
         lastShot = now;
         ammo--;
         updateHUD();
 
-        // Convert screen position to direction
         const mouseNDC = new THREE.Vector2(
             (screenX / window.innerWidth) * 2 - 1,
             -(screenY / window.innerHeight) * 2 + 1
         );
 
-        // Raycast from camera
         const raycaster = new THREE.Raycaster();
         raycaster.setFromCamera(mouseNDC, camera);
-
         const dir = raycaster.ray.direction.clone();
-        dir.y += isFlying ? 0 : 0.1; // Slight upward angle on ground
+        dir.y += isFlying ? 0 : 0.05;
         dir.normalize();
 
         const bulletStart = tank.position.clone();
-        bulletStart.y += 2;
+        bulletStart.y += 2.5;
 
-        createBullet(
-            bulletStart.x, bulletStart.y, bulletStart.z,
-            dir.x, dir.y, dir.z,
-            false
-        );
+        createBullet(bulletStart.x, bulletStart.y, bulletStart.z, dir.x, dir.y, dir.z, false);
 
-        // Visual feedback
         document.getElementById('crosshair').style.color = '#fff';
-        setTimeout(() => {
-            document.getElementById('crosshair').style.color = '#0f0';
-        }, 50);
+        setTimeout(() => { document.getElementById('crosshair').style.color = '#f00'; }, 50);
     }
-    
+
     function onKeyPress(e) {
         if(e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
             isFlying = !isFlying;
-            if(isFlying) {
-                tank.position.y = 15;
-            } else {
-                tank.position.y = 0;
-            }
+            if(isFlying) tank.position.y = 15;
+            else tank.position.y = 0;
             updateHUD();
         }
-        
         if(e.code === 'KeyR') {
             ammo = maxAmmo;
             updateHUD();
         }
-        
-        if(e.code === 'Escape') {
-            gamePaused = !gamePaused;
-        }
     }
-    
+
     function onWindowResize() {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
     }
-    
+
     function startGame() {
-        document.getElementById('start-screen').style.display = 'none';
-        document.getElementById('hud').style.display = 'block';
+        // Reset game state
+        score = 0; kills = 0;
+        const stats = getTankStats();
+        health = stats.health;
+        ammo = stats.ammo;
+        maxAmmo = stats.ammo;
+        shotCooldown = stats.fireRate;
+        wave = 1; enemiesPerWave = 3;
+        isFlying = false;
+        turretRotationY = 0;
+        turretRotationX = 0;
+
+        // Clear enemies/bullets
+        for(const e of enemyTanks) scene.remove(e);
+        for(const p of enemyPlanes) scene.remove(p);
+        for(const b of bullets) scene.remove(b);
+        for(const ex of explosions) scene.remove(ex);
+        enemyTanks = []; enemyPlanes = []; bullets = []; explosions = [];
+
+        // Rebuild tank with new stats
+        scene.remove(tank);
+        createTank();
+
+        showScreen('game-screen');
+        document.getElementById('crosshair').style.display = 'block';
         gameStarted = true;
-        
-        // Lock pointer
-        document.body.requestPointerLock?.();
-    }
-    
-    function gameOver() {
-        showMessage(`💀 GAME OVER 💀\n\nScore: ${score}\nKills: ${kills}\nWave: ${wave}`);
-        gameStarted = false;
+        updateHUD();
+        spawnWave();
     }
 
     function restartGame() {
-        // Reset all game state
-        score = 0;
-        kills = 0;
-        health = 100;
-        ammo = maxAmmo;
-        wave = 1;
-        isFlying = false;
-
-        // Clear enemies
-        for(const enemy of enemyTanks) scene.remove(enemy);
-        for(const plane of enemyPlanes) scene.remove(plane);
-        enemyTanks = [];
-        enemyPlanes = [];
-
-        // Clear bullets
-        for(const bullet of bullets) scene.remove(bullet);
-        bullets = [];
-
-        // Clear explosions
-        for(const exp of explosions) scene.remove(exp);
-        explosions = [];
-
-        // Reset tank position
-        tank.position.set(0, 0, 0);
-        tank.rotation.set(0, 0, 0);
-
-        // Reset fly button state
-        const flyBtn = document.getElementById('fly-btn');
-        if(flyBtn) flyBtn.classList.remove('flying');
-
-        // Hide message
+        gameStarted = false;
+        document.getElementById('crosshair').style.display = 'none';
         document.getElementById('message').style.display = 'none';
-
-        // Update HUD
-        updateHUD();
-
-        // Start game
-        gameStarted = true;
-        spawnWave();
+        for(const e of enemyTanks) scene.remove(e);
+        for(const p of enemyPlanes) scene.remove(p);
+        for(const b of bullets) scene.remove(b);
+        for(const ex of explosions) scene.remove(ex);
+        enemyTanks = []; enemyPlanes = []; bullets = []; explosions = [];
+        document.getElementById('coin-get').style.display = 'none';
     }
-    
+
+    function gameOver() {
+        showMessage(`💀 GAME OVER 💀\n\nScore: ${score}\nKills: ${kills}\nWave: ${wave}\n\nCoins earned: ${userData.coins - parseInt(document.getElementById('menu-coins').textContent || '0')}`);
+        gameStarted = false;
+    }
+
     function showMessage(text) {
         const msg = document.getElementById('message');
         msg.innerHTML = text.replace(/\n/g, '<br>');
         msg.style.display = 'block';
     }
-    
+
     function animate() {
         requestAnimationFrame(animate);
-        
         if(gameStarted && !gamePaused) {
             updateTank();
+            updateTurret();
             updateEnemies();
             updateBullets();
             updateExplosions();
             updateCamera();
         }
-        
         renderer.render(scene, camera);
     }
 
-    // ═══════════════════════════════════════════════
+    // ═══════════════════════════════════════════════════
     // MOBILE CONTROLS
-    // ═══════════════════════════════════════════════
-
+    // ═══════════════════════════════════════════════════
     let joystickActive = false;
-    let joystickStartX = 0, joystickStartY = 0;
     let lookTouchId = null;
     let lastLookX = 0, lastLookY = 0;
+    let turretLookTouchId = null;
+    let lastTurretLookX = 0, lastTurretLookY = 0;
 
     function setupMobileControls() {
         const joystickZone = document.getElementById('joystick-zone');
         const joystickThumb = document.getElementById('joystick-thumb');
         const lookZone = document.getElementById('look-zone');
+        const turretLookZone = document.getElementById('turret-look-zone');
         const fireBtn = document.getElementById('fire-btn');
         const flyBtn = document.getElementById('fly-btn');
         const reloadBtn = document.getElementById('reload-btn');
+        const restartBtn = document.getElementById('restart-btn');
 
-        // Joystick - Movement
+        // Joystick - Tank movement
         joystickZone.addEventListener('touchstart', (e) => {
             e.preventDefault();
             joystickActive = true;
-            const touch = e.touches[0];
-            const rect = joystickZone.getBoundingClientRect();
-            joystickStartX = rect.left + rect.width / 2;
-            joystickStartY = rect.top + rect.height / 2;
-        });
+        }, { passive: false });
 
         joystickZone.addEventListener('touchmove', (e) => {
             e.preventDefault();
-            if (!joystickActive) return;
-            
+            if(!joystickActive) return;
             const touch = e.touches[0];
             const rect = joystickZone.getBoundingClientRect();
             const centerX = rect.left + rect.width / 2;
             const centerY = rect.top + rect.height / 2;
-            
             let dx = touch.clientX - centerX;
             let dy = touch.clientY - centerY;
-            
             const maxDist = rect.width / 2 - 30;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            
-            if (dist > maxDist) {
-                dx = dx / dist * maxDist;
-                dy = dy / dist * maxDist;
-            }
-            
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if(dist > maxDist) { dx = dx/dist*maxDist; dy = dy/dist*maxDist; }
             joystickThumb.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-            
-            // Apply movement based on joystick position (inverted Y)
             const threshold = 20;
-            if (Math.abs(dx) > threshold) {
-                if (dx < 0) keys['KeyD'] = true;  // Left = D (strafe left)
-                else keys['KeyA'] = true;         // Right = A (strafe right)
-            } else {
-                keys['KeyA'] = false;
-                keys['KeyD'] = false;
-            }
-
-            if (Math.abs(dy) > threshold) {
-                if (dy < 0) keys['KeyS'] = true;   // Up = S (backward - tank looks away from camera)
-                else keys['KeyW'] = true;          // Down = W (forward)
-            } else {
-                keys['KeyW'] = false;
-                keys['KeyS'] = false;
-            }
-        });
+            keys['KeyA'] = dx < -threshold;
+            keys['KeyD'] = dx > threshold;
+            keys['KeyW'] = dy < -threshold;
+            keys['KeyS'] = dy > threshold;
+        }, { passive: false });
 
         joystickZone.addEventListener('touchend', (e) => {
             e.preventDefault();
             joystickActive = false;
             joystickThumb.style.transform = 'translate(-50%, -50%)';
-            keys['KeyW'] = false;
-            keys['KeyS'] = false;
-            keys['KeyA'] = false;
-            keys['KeyD'] = false;
-        });
+            keys['KeyW'] = keys['KeyS'] = keys['KeyA'] = keys['KeyD'] = false;
+        }, { passive: false });
 
-        // Look zone - Camera/Tank rotation + SHOOT WHERE YOU TOUCH
+        // Look zone - CAMERA / tank rotation (LEFT side)
         lookZone.addEventListener('touchstart', (e) => {
             e.preventDefault();
             const touch = e.touches[0];
             lookTouchId = touch.identifier;
             lastLookX = touch.clientX;
             lastLookY = touch.clientY;
-
-            // FIRE where you touch!
-            shootAtScreenPosition(touch.clientX, touch.clientY);
-        });
+        }, { passive: false });
 
         lookZone.addEventListener('touchmove', (e) => {
             e.preventDefault();
-            for (let touch of e.touches) {
-                if (touch.identifier === lookTouchId) {
+            for(let touch of e.touches) {
+                if(touch.identifier === lookTouchId) {
                     const dx = touch.clientX - lastLookX;
-                    const dy = touch.clientY - lastLookY;
-
                     tank.rotation.y -= dx * 0.01;
                     lastLookX = touch.clientX;
                     lastLookY = touch.clientY;
                     break;
                 }
             }
-        });
+        }, { passive: false });
 
         lookZone.addEventListener('touchend', (e) => {
             e.preventDefault();
             lookTouchId = null;
-        });
+        }, { passive: false });
 
-        // Prevent look zone from triggering click (stops shooting when you aim)
-        lookZone.addEventListener('click', (e) => {
+        // Turret look zone - AIM TURRET (RIGHT side)
+        turretLookZone.addEventListener('touchstart', (e) => {
             e.preventDefault();
-            e.stopPropagation();
+            const touch = e.touches[0];
+            turretLookTouchId = touch.identifier;
+            lastTurretLookX = touch.clientX;
+            lastTurretLookY = touch.clientY;
+            // Also fire when touching turret zone
+            shootAtScreenPosition(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        turretLookZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            for(let touch of e.touches) {
+                if(touch.identifier === turretLookTouchId) {
+                    const dx = touch.clientX - lastTurretLookX;
+                    const dy = touch.clientY - lastTurretLookY;
+                    turretRotationY -= dx * 0.015;
+                    turretRotationX -= dy * 0.01;
+                    turretRotationX = Math.max(TURRET_PITCH_MIN, Math.min(TURRET_PITCH_MAX, turretRotationX));
+                    lastTurretLookX = touch.clientX;
+                    lastTurretLookY = touch.clientY;
+                    break;
+                }
+            }
+        }, { passive: false });
+
+        turretLookZone.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            turretLookTouchId = null;
+        }, { passive: false });
+
+        // Main look zone also fires
+        lookZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            shootAtScreenPosition(touch.clientX, touch.clientY);
         }, { passive: false });
 
         // Fire button
         fireBtn.addEventListener('touchstart', (e) => {
             e.preventDefault();
-            onMouseClick({ target: { id: 'fire-btn' } });
-            // Auto-fire while held
+            shootAtScreenPosition(window.innerWidth / 2, window.innerHeight / 2);
             const fireInterval = setInterval(() => {
-                if (fireBtn.matches(':active')) {
-                    onMouseClick({ target: { id: 'fire-btn' } });
-                } else {
-                    clearInterval(fireInterval);
-                }
-            }, 150);
-        });
+                if(fireBtn.matches(':active')) {
+                    shootAtScreenPosition(window.innerWidth / 2, window.innerHeight / 2);
+                } else { clearInterval(fireInterval); }
+            }, shotCooldown);
+        }, { passive: false });
 
-        // Fly toggle button
+        // Fly toggle
         flyBtn.addEventListener('touchstart', (e) => {
             e.preventDefault();
             isFlying = !isFlying;
-            if (isFlying) {
-                tank.position.y = 15;
-                flyBtn.classList.add('flying');
-            } else {
-                tank.position.y = 0;
-                flyBtn.classList.remove('flying');
-            }
+            if(isFlying) tank.position.y = 15;
+            else tank.position.y = 0;
             updateHUD();
-        });
+        }, { passive: false });
 
-        // Reload button
+        // Reload
         reloadBtn.addEventListener('touchstart', (e) => {
             e.preventDefault();
             ammo = maxAmmo;
             updateHUD();
-        });
+        }, { passive: false });
 
-        // Restart button
-        const restartBtn = document.getElementById('restart-btn');
+        // Restart
         restartBtn.addEventListener('touchstart', (e) => {
             e.preventDefault();
             restartGame();
-        });
+            startGame();
+        }, { passive: false });
 
-        // Prevent context menu on long press
         document.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
-    // Check if mobile device and setup controls
-    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-        document.addEventListener('DOMContentLoaded', setupMobileControls);
-    }
-
-    init();
+    // ═══════════════════════════════════════════════════
+    // INIT
+    // ═══════════════════════════════════════════════════
+    initAuth();
+    initGame();
     </script>
 </body>
 </html>
